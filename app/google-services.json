@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "537515300173",
+    "project_id": "quan-li-tai-chinh",
+    "storage_bucket": "quan-li-tai-chinh.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:537515300173:android:020c208b4be004a8bc5304",
+        "android_client_info": {
+          "package_name": "com.example.expensetracker"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAMHQzCL0VM04AZ6957wYDawHNhpGwxIhM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
