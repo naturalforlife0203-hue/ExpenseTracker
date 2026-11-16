@@ -11,7 +11,7 @@ data class TransactionItem(
     val id: String = "",
     val title: String = "",
     val amount: Double = 0.0,
-    val type: String = "EXPENSE", // "EXPENSE" hoặc "INCOME"
+    val type: String = "EXPENSE",
     val category: String = "",
     val itemsDetail: String = "",
     val isMainIncome: Boolean = false,
@@ -21,7 +21,7 @@ data class TransactionItem(
 data class JarItem(
     val id: String = "",
     val name: String = "",
-    val groupType: String = "EXPENSE", // "FIXED" (Cố định tháng), "EXPENSE" (Sinh hoạt ngày), "SAVING" (Tiết kiệm)
+    val groupType: String = "EXPENSE",
     val subPercent: Int = 0,
     val targetAmount: Double = 0.0,
     val deadlineMillis: Long = 0L
@@ -40,12 +40,22 @@ data class IncomeSchedule(
 )
 
 data class AllocationConfig(
-    val isOnboarded: Boolean = false,
+    val isOnboarded: Boolean = true,
     val expenseMasterPercent: Int = 67,
-    val monthlyFixedBase: Double = 0.0,     // Tiền cố định đầu tháng (VD: 3tr tiền trọ)
-    val monthlyBudgetBase: Double = 0.0,    // Tiền sinh hoạt hàng tháng (VD: 3tr tiền SH)
-    val dailyLimitAmount: Double = 0.0,     // Hạn mức chi tiêu 1 ngày
-    val activeMonthKey: String = ""
+    val monthlyFixedBase: Double = 0.0,
+    val monthlyBudgetBase: Double = 3_000_000.0,
+    val dailyLimitAmount: Double = 100_000.0,
+    val rolloverSurplusAmount: Double = 0.0,
+    val activeMonthKey: String = "",
+    val userName: String = "Neko",
+    val userTierBadge: String = "NGƯỜI CỪ KHÔI",
+    val userMotto: String = "I luv Messi",
+    val avatarEmoji: String = "🦊",
+    val avatarBase64: String = "",
+    val tetThemeActive: Boolean = false, // Không đặt tên "is..." để Firestore deserialize chính xác
+    val accountEmail: String = "khoigia@vku.udn.vn",
+    val accountPassword: String = "123456",
+    val loggedIn: Boolean = true
 ) {
     companion object {
         fun currentMonthKey(): String {
@@ -142,17 +152,5 @@ class FirestoreRepository {
 
     suspend fun updateConfig(config: AllocationConfig) {
         configDoc.set(config).await()
-    }
-
-    suspend fun resetAllData() {
-        val txs = txCollection.get().await()
-        val jars = jarCollection.get().await()
-        val schs = scheduleCollection.get().await()
-        val batch = db.batch()
-        txs.documents.forEach { batch.delete(it.reference) }
-        jars.documents.forEach { batch.delete(it.reference) }
-        schs.documents.forEach { batch.delete(it.reference) }
-        batch.set(configDoc, AllocationConfig(isOnboarded = false))
-        batch.commit().await()
     }
 }

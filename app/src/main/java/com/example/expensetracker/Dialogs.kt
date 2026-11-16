@@ -33,7 +33,7 @@ fun AddTransactionDialog(
     var title by remember { mutableStateOf("") }
     var amountDigits by remember { mutableStateOf("") }
     var type by remember { mutableStateOf("EXPENSE") }
-    var isMainIncome by remember { mutableStateOf(true) }
+    var isMainIncome by remember { mutableStateOf(false) }
     var selectedCategory by remember { mutableStateOf(jars.firstOrNull()?.name ?: "Ăn uống") }
     var expanded by remember { mutableStateOf(false) }
 
@@ -46,11 +46,11 @@ fun AddTransactionDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = NotionCard,
-        title = { Text("Ghi chép giao dịch", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = NotionTextPrimary) },
+        containerColor = CardWhite,
+        title = { Text("Ghi chép mới", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = TextMain) },
         text = {
             LazyColumn(
-                modifier = Modifier.heightIn(max = 460.dp),
+                modifier = Modifier.heightIn(max = 450.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 item {
@@ -75,7 +75,7 @@ fun AddTransactionDialog(
                         value = amountDigits,
                         onValueChange = { raw -> amountDigits = raw.filter { it.isDigit() } },
                         label = { Text("Số tiền") },
-                        trailingIcon = { Text("VNĐ", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = NotionTextSecondary, modifier = Modifier.padding(end = 12.dp)) },
+                        trailingIcon = { Text("VNĐ", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = PinkHeader, modifier = Modifier.padding(end = 12.dp)) },
                         visualTransformation = ThousandSeparatorTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
@@ -105,15 +105,15 @@ fun AddTransactionDialog(
                     item {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilterChip(
-                                selected = isMainIncome,
-                                onClick = { isMainIncome = true },
-                                label = { Text("Thu chính", fontSize = 12.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
+                                selected = !isMainIncome,
+                                onClick = { isMainIncome = false },
+                                label = { Text("Vào 1 hũ", fontSize = 12.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
                                 modifier = Modifier.weight(1f)
                             )
                             FilterChip(
-                                selected = !isMainIncome,
-                                onClick = { isMainIncome = false },
-                                label = { Text("Thu phụ", fontSize = 12.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
+                                selected = isMainIncome,
+                                onClick = { isMainIncome = true },
+                                label = { Text("Tự chia %", fontSize = 12.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -124,24 +124,22 @@ fun AddTransactionDialog(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(NotionBg)
-                                    .border(1.dp, NotionBorder, RoundedCornerShape(10.dp))
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(PageBg)
+                                    .border(1.dp, BorderSoft, RoundedCornerShape(12.dp))
                                     .padding(10.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text("Chi tiêu: $customExpenseRatio%", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = NotionGreenText)
-                                    Text("Tiết kiệm: ${100 - customExpenseRatio}%", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = NotionBlueText)
+                                    Text("Chi tiêu: $customExpenseRatio%", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = PinkHeaderDark)
+                                    Text("Tiết kiệm: ${100 - customExpenseRatio}%", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MoneyGreen)
                                 }
                                 Slider(
                                     value = customExpenseRatio.toFloat(),
                                     onValueChange = { customExpenseRatio = it.toInt() },
                                     valueRange = 0f..100f,
-                                    colors = SliderDefaults.colors(thumbColor = NotionAccent, activeTrackColor = NotionGreenText, inactiveTrackColor = NotionBlueBg)
+                                    colors = SliderDefaults.colors(thumbColor = PinkHeader, activeTrackColor = PinkHeader)
                                 )
-
-                                HorizontalDivider(color = NotionBorder)
 
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     FilterChip(
@@ -153,17 +151,16 @@ fun AddTransactionDialog(
                                     FilterChip(
                                         selected = isMultiInstallment,
                                         onClick = { isMultiInstallment = true },
-                                        label = { Text("Nhận nhiều lần", fontSize = 11.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
+                                        label = { Text("Nhận nhiều đợt", fontSize = 11.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
                                         modifier = Modifier.weight(1f)
                                     )
                                 }
 
                                 if (isMultiInstallment) {
                                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        FilterChip(selected = intervalDays == 10, onClick = { intervalDays = 10 }, label = { Text("10 ngày / lần", fontSize = 11.sp) })
-                                        FilterChip(selected = intervalDays == 7, onClick = { intervalDays = 7 }, label = { Text("1 tuần / lần", fontSize = 11.sp) })
+                                        FilterChip(selected = intervalDays == 10, onClick = { intervalDays = 10 }, label = { Text("10 ngày / đợt", fontSize = 11.sp) })
+                                        FilterChip(selected = intervalDays == 7, onClick = { intervalDays = 7 }, label = { Text("1 tuần / đợt", fontSize = 11.sp) })
                                     }
-
                                     OutlinedTextField(
                                         value = installmentsCountText,
                                         onValueChange = { raw -> installmentsCountText = raw.filter { it.isDigit() }.take(2) },
@@ -172,16 +169,10 @@ fun AddTransactionDialog(
                                         singleLine = true,
                                         modifier = Modifier.fillMaxWidth()
                                     )
-
                                     val totalVal = amountDigits.toDoubleOrNull() ?: 0.0
                                     val countVal = (installmentsCountText.toIntOrNull() ?: 1).coerceAtLeast(1)
                                     if (totalVal > 0 && countVal > 1) {
-                                        Text(
-                                            "Mỗi đợt: ${formatter.format((totalVal / countVal).toLong())} VNĐ (Nhận đợt 1 ngay)",
-                                            fontSize = 11.sp,
-                                            color = NotionBlueText,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
+                                        Text("Mỗi đợt: ${formatter.format((totalVal / countVal).toLong())} VNĐ", fontSize = 11.sp, color = PinkHeaderDark, fontWeight = FontWeight.SemiBold)
                                     }
                                 }
                             }
@@ -220,9 +211,9 @@ fun AddTransactionDialog(
                         onSave(title, amount, type, selectedCategory, useMain, customExpenseRatio, count, intervalDays)
                     }
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = NotionAccent)
+                colors = ButtonDefaults.buttonColors(containerColor = PinkHeader)
             ) { Text("Lưu") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Hủy", color = NotionTextSecondary) } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Hủy", color = TextSub) } }
     )
 }

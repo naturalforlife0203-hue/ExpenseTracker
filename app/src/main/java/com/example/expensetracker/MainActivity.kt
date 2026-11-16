@@ -5,12 +5,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -22,190 +20,152 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme(colorScheme = NotionColorScheme) {
-                ExpenseTrackerRoot()
-            }
+            ExpenseTrackerRoot()
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExpenseTrackerRoot(viewModel: ExpenseViewModel = viewModel()) {
     val uiState by viewModel.uiState.collectAsState()
     var selectedTab by remember { mutableIntStateOf(0) }
     var showAddDialog by remember { mutableStateOf(false) }
-    var showResetConfirm by remember { mutableStateOf(false) }
 
-    // 1. Màn hình Splash Animation nhân vật Anime đang thiết kế bảng cá nhân hóa
-    if (viewModel.showSetupSplash) {
-        AiDesigningSplashScreen(onFinished = { viewModel.finishSetupSplash() })
-        return
-    }
+    val isTet = uiState.config.tetThemeActive
+    val activePrimary = if (isTet) TetRedPrimary else MbPrimaryBlue
+    val activeIndicator = if (isTet) TetBadgeBg else MbGoldBottom
 
-    // 2. Nếu chưa thiết lập ban đầu -> Hiển thị luồng Chào mừng & Thiết lập mục tiêu 3 bước
-    if (!uiState.config.isOnboarded && !viewModel.localOnboardedOverride) {
-        OnboardingWizardScreen(
-            onCompleteSetup = { fixMap, expMap, savMap, monthlyIncome, expPct, dailyLimit ->
-                viewModel.completeOnboarding(fixMap, expMap, savMap, monthlyIncome, expPct, dailyLimit)
-            }
-        )
-        return
-    }
-
-    // 3. Giao diện chính sau khi đã thiết lập xong
-    Scaffold(
-        containerColor = NotionBg,
-        topBar = {
-            Column(modifier = Modifier.background(NotionCard)) {
-                TopAppBar(
-                    title = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("📒", fontSize = 18.sp)
-                            Spacer(Modifier.width(8.dp))
-                            Text("Sổ Thu Chi", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = NotionTextPrimary)
-                        }
-                    },
-                    actions = {
-                        IconButton(onClick = { showResetConfirm = true }) {
-                            Icon(Icons.Default.Refresh, contentDescription = "Thiết lập lại", tint = NotionTextSecondary)
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = NotionCard)
-                )
-                HorizontalDivider(color = NotionBorder, thickness = 1.dp)
-            }
-        },
-        bottomBar = {
-            Column(modifier = Modifier.background(NotionCard)) {
-                HorizontalDivider(color = NotionBorder, thickness = 1.dp)
-                NavigationBar(containerColor = NotionCard, tonalElevation = 0.dp) {
-                    NavigationBarItem(
-                        selected = selectedTab == 0,
-                        onClick = { selectedTab = 0 },
-                        icon = { Icon(Icons.Default.Home, contentDescription = "Tổng quan") },
-                        label = { Text("Tổng quan", fontSize = 11.sp) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = NotionTextPrimary,
-                            selectedTextColor = NotionTextPrimary,
-                            indicatorColor = NotionBg
-                        )
-                    )
-                    NavigationBarItem(
-                        selected = selectedTab == 1,
-                        onClick = { selectedTab = 1 },
-                        icon = { Icon(Icons.Default.Send, contentDescription = "Trợ lý") },
-                        label = { Text("Trợ lý", fontSize = 11.sp) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = NotionTextPrimary,
-                            selectedTextColor = NotionTextPrimary,
-                            indicatorColor = NotionBg
-                        )
-                    )
-                    Box(modifier = Modifier.padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
-                        FloatingActionButton(
-                            onClick = { showAddDialog = true },
-                            containerColor = NotionAccent,
-                            contentColor = Color.White,
-                            shape = RoundedCornerShape(14.dp),
-                            elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 2.dp),
-                            modifier = Modifier.size(44.dp)
-                        ) {
-                            Icon(Icons.Default.Add, contentDescription = "Thêm")
+    MaterialTheme(colorScheme = getActiveThemeScheme(isTet)) {
+        LunarFadeBackgroundWrapper(isTetTheme = isTet) {
+            Scaffold(
+                containerColor = Color.Transparent,
+                bottomBar = {
+                    Column(modifier = Modifier.background(CardWhite)) {
+                        HorizontalDivider(color = BorderSoft, thickness = 1.dp)
+                        NavigationBar(containerColor = CardWhite, tonalElevation = 4.dp) {
+                            NavigationBarItem(
+                                selected = selectedTab == 0,
+                                onClick = { selectedTab = 0 },
+                                icon = { Icon(Icons.Rounded.SpaceDashboard, contentDescription = "Trang chủ") },
+                                label = { Text("Trang chủ", fontSize = 11.sp, fontWeight = FontWeight.Medium) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = activePrimary,
+                                    selectedTextColor = activePrimary,
+                                    unselectedIconColor = TextSub,
+                                    unselectedTextColor = TextSub,
+                                    indicatorColor = activeIndicator
+                                )
+                            )
+                            NavigationBarItem(
+                                selected = selectedTab == 1,
+                                onClick = { selectedTab = 1 },
+                                icon = { Icon(Icons.Rounded.Savings, contentDescription = "Hũ tiền") },
+                                label = { Text("Hũ tiền", fontSize = 11.sp, fontWeight = FontWeight.Medium) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = activePrimary,
+                                    selectedTextColor = activePrimary,
+                                    unselectedIconColor = TextSub,
+                                    unselectedTextColor = TextSub,
+                                    indicatorColor = activeIndicator
+                                )
+                            )
+                            NavigationBarItem(
+                                selected = selectedTab == 2,
+                                onClick = { selectedTab = 2 },
+                                icon = { Icon(Icons.Rounded.BarChart, contentDescription = "Phân tích") },
+                                label = { Text("Phân tích", fontSize = 11.sp, fontWeight = FontWeight.Medium) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = activePrimary,
+                                    selectedTextColor = activePrimary,
+                                    unselectedIconColor = TextSub,
+                                    unselectedTextColor = TextSub,
+                                    indicatorColor = activeIndicator
+                                )
+                            )
+                            NavigationBarItem(
+                                selected = selectedTab == 3,
+                                onClick = { selectedTab = 3 },
+                                icon = { Icon(Icons.Rounded.AutoAwesome, contentDescription = "Trợ lý") },
+                                label = { Text("Trợ lý", fontSize = 11.sp, fontWeight = FontWeight.Medium) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = activePrimary,
+                                    selectedTextColor = activePrimary,
+                                    unselectedIconColor = TextSub,
+                                    unselectedTextColor = TextSub,
+                                    indicatorColor = activeIndicator
+                                )
+                            )
                         }
                     }
-                    NavigationBarItem(
-                        selected = selectedTab == 2,
-                        onClick = { selectedTab = 2 },
-                        icon = { Icon(Icons.Default.AccountBox, contentDescription = "Chia hũ") },
-                        label = { Text("Chia hũ", fontSize = 11.sp) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = NotionTextPrimary,
-                            selectedTextColor = NotionTextPrimary,
-                            indicatorColor = NotionBg
-                        )
-                    )
-                    NavigationBarItem(
-                        selected = selectedTab == 3,
-                        onClick = { selectedTab = 3 },
-                        icon = { Icon(Icons.Default.DateRange, contentDescription = "Báo cáo") },
-                        label = { Text("Báo cáo", fontSize = 11.sp) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = NotionTextPrimary,
-                            selectedTextColor = NotionTextPrimary,
-                            indicatorColor = NotionBg
-                        )
-                    )
                 }
-            }
-        }
-    ) { innerPadding ->
-        Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
-            when (selectedTab) {
-                0 -> DashboardScreen(
-                    uiState = uiState,
-                    onDeleteTransaction = { viewModel.deleteTransaction(it.id) },
-                    onSweepSurplus = { viewModel.sweepSurplusToReserveJar(it) },
-                    onReceiveInstallment = { viewModel.receiveNextInstallment(it) }
-                )
-                1 -> AssistantChatScreen(
-                    viewModel = viewModel,
-                    onSavedSuccess = { selectedTab = 1 }
-                )
-                2 -> JarAllocationScreen(
-                    uiState = uiState,
-                    onRebalanceJar = { jar, pct -> viewModel.rebalanceJarPercent(jar, pct) },
-                    onSaveJar = { id, name, group, target, deadline ->
-                        viewModel.addOrEditJar(id, name, group, target, deadline)
-                    },
-                    onDeleteJar = { viewModel.deleteJar(it) }
-                )
-                3 -> CalendarReportScreen(uiState = uiState)
-            }
-        }
-
-        if (showAddDialog) {
-            AddTransactionDialog(
-                jars = uiState.jars,
-                defaultMasterExpPct = uiState.config.expenseMasterPercent,
-                onDismiss = { showAddDialog = false },
-                onSave = { title, amount, type, category, isMainIncome, customRatio, installments, intervalDays ->
-                    viewModel.addTransaction(
-                        title = title,
-                        amount = amount,
-                        type = type,
-                        category = category,
-                        isMainIncome = isMainIncome,
-                        customExpenseRatio = customRatio,
-                        installmentsCount = installments,
-                        intervalDays = intervalDays
-                    )
-                    showAddDialog = false
-                }
-            )
-        }
-
-        if (showResetConfirm) {
-            AlertDialog(
-                onDismissRequest = { showResetConfirm = false },
-                containerColor = NotionCard,
-                title = { Text("Xóa dữ liệu & Thiết lập lại?", fontWeight = FontWeight.Bold) },
-                text = { Text("Toàn bộ giao dịch và hũ hiện tại trên Firebase sẽ được xóa để bắt đầu lại từ màn chào mừng.") },
-                confirmButton = {
-                    Button(
-                        onClick = {
-                            viewModel.resetAllToOnboarding()
-                            showResetConfirm = false
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = NotionRedText)
-                    ) { Text("Xóa & Làm lại") }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showResetConfirm = false }) {
-                        Text("Hủy", color = NotionTextSecondary)
+            ) { innerPadding ->
+                Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
+                    when (selectedTab) {
+                        0 -> DashboardScreen(
+                            uiState = uiState,
+                            onOpenAddDialog = { showAddDialog = true },
+                            onNavigateToJars = { selectedTab = 1 },
+                            onNavigateToAssistant = {
+                                uiState.activeAlert?.let { viewModel.pushAlertToAssistantChat(it) }
+                                selectedTab = 3
+                            },
+                            onDeleteTransaction = { viewModel.deleteTransaction(it.id) },
+                            onUpdateJarTarget = { jar, newTarget ->
+                                viewModel.addOrEditJar(jar.id, jar.name, jar.groupType, newTarget, jar.deadlineMillis)
+                            },
+                            onTransferSurplusToSaving = { amount, targetJar ->
+                                viewModel.transferSurplusToSavingJar(amount, targetJar)
+                            },
+                            onRolloverSurplus = { amount ->
+                                viewModel.rolloverSurplusToNextMonth(amount)
+                            },
+                            onUpdateUserProfile = { name, badge, motto, avatar, base64, tet ->
+                                viewModel.updateUserProfile(name, badge, motto, avatar, base64, tet)
+                            },
+                            onChangePassword = { newPass ->
+                                viewModel.changeAccountPassword(newPass)
+                            },
+                            onToggleLoginState = { loggedIn, email ->
+                                viewModel.setLoggedInState(loggedIn, email)
+                            }
+                        )
+                        1 -> JarAllocationScreen(
+                            uiState = uiState,
+                            onRebalanceJar = { jar, pct -> viewModel.rebalanceJarPercent(jar, pct) },
+                            onSaveJar = { id, name, group, target, deadline ->
+                                viewModel.addOrEditJar(id, name, group, target, deadline)
+                            },
+                            onDeleteJar = { viewModel.deleteJar(it) }
+                        )
+                        2 -> CalendarReportScreen(uiState = uiState)
+                        3 -> AssistantChatScreen(
+                            viewModel = viewModel,
+                            onSavedSuccess = { selectedTab = 0 }
+                        )
                     }
                 }
-            )
+
+                if (showAddDialog) {
+                    AddTransactionDialog(
+                        jars = uiState.jars,
+                        defaultMasterExpPct = uiState.config.expenseMasterPercent,
+                        onDismiss = { showAddDialog = false },
+                        onSave = { title, amount, type, category, isMainIncome, customRatio, installments, intervalDays ->
+                            viewModel.addTransaction(
+                                title = title,
+                                amount = amount,
+                                type = type,
+                                category = category,
+                                isMainIncome = isMainIncome,
+                                customExpenseRatio = customRatio,
+                                installmentsCount = installments,
+                                intervalDays = intervalDays
+                            )
+                            showAddDialog = false
+                        }
+                    )
+                }
+            }
         }
     }
 }

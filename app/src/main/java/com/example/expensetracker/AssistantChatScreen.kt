@@ -54,6 +54,17 @@ fun AssistantChatScreen(
     var previewImage by remember { mutableStateOf<Bitmap?>(null) }
     val listState = rememberLazyListState()
 
+    LaunchedEffect(uiState.config.tetThemeActive) {
+        if (uiState.config.tetThemeActive && viewModel.chatMessages.none { it.text.contains("Chúc mừng năm mới") }) {
+            viewModel.pushAlertToAssistantChat(
+                AssistantAlert(
+                    title = "Chúc mừng năm mới Đinh Mùi 2027! 🧧",
+                    message = "Chúc bạn một năm mới vạn sự như ý, ví tiền rủng rỉnh và đạt mọi mục tiêu tiết kiệm nhé!",
+                    isWarning = false
+                )
+            )
+        }
+    }
     LaunchedEffect(viewModel.chatMessages.size, viewModel.chatMessages.lastOrNull()?.text) {
         if (viewModel.chatMessages.isNotEmpty()) {
             listState.animateScrollToItem(viewModel.chatMessages.size - 1)
@@ -89,7 +100,16 @@ fun AssistantChatScreen(
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().background(PageBg)) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(PinkHeader)
+                .padding(horizontal = 16.dp, vertical = 14.dp)
+        ) {
+            Text("Trợ lý & Quét hóa đơn", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+        }
+
         LazyColumn(
             state = listState,
             modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
@@ -103,13 +123,13 @@ fun AssistantChatScreen(
                     Surface(
                         modifier = Modifier.widthIn(max = 275.dp),
                         shape = RoundedCornerShape(
-                            topStart = 14.dp,
-                            topEnd = 14.dp,
-                            bottomStart = if (msg.isUser) 14.dp else 4.dp,
-                            bottomEnd = if (msg.isUser) 4.dp else 14.dp
+                            topStart = 16.dp,
+                            topEnd = 16.dp,
+                            bottomStart = if (msg.isUser) 16.dp else 4.dp,
+                            bottomEnd = if (msg.isUser) 4.dp else 16.dp
                         ),
-                        color = if (msg.isUser) NotionAccent else NotionCard,
-                        border = if (msg.isUser) null else BorderStroke(1.dp, NotionBorder)
+                        color = if (msg.isUser) PinkHeader else CardWhite,
+                        border = if (msg.isUser) null else BorderStroke(1.dp, BorderSoft)
                     ) {
                         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                             if (msg.imageBitmap != null) {
@@ -120,7 +140,7 @@ fun AssistantChatScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(150.dp)
-                                        .clip(RoundedCornerShape(8.dp))
+                                        .clip(RoundedCornerShape(10.dp))
                                         .clickable { previewImage = msg.imageBitmap }
                                 )
                                 if (msg.text.isNotBlank()) Spacer(Modifier.height(6.dp))
@@ -129,7 +149,7 @@ fun AssistantChatScreen(
                             if (msg.text.isNotBlank()) {
                                 Text(
                                     text = msg.text,
-                                    color = if (msg.isUser) Color.White else NotionTextPrimary,
+                                    color = if (msg.isUser) Color.White else TextMain,
                                     fontSize = 14.sp,
                                     lineHeight = 20.sp
                                 )
@@ -141,28 +161,28 @@ fun AssistantChatScreen(
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(NotionBg)
-                                        .border(1.dp, NotionBorder, RoundedCornerShape(8.dp))
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(Color.Transparent)
+                                        .border(1.dp, BorderSoft, RoundedCornerShape(10.dp))
                                         .padding(10.dp)
                                 ) {
                                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                        Text(rec.title, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = NotionTextPrimary)
-                                        Text(rec.category, fontSize = 11.sp, color = NotionGreenText, fontWeight = FontWeight.SemiBold)
+                                        Text(rec.title, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = TextMain)
+                                        Text(rec.category, fontSize = 11.sp, color = PinkHeaderDark, fontWeight = FontWeight.SemiBold)
                                     }
                                     if (rec.lineItems.isNotEmpty()) {
-                                        HorizontalDivider(color = NotionBorder, modifier = Modifier.padding(vertical = 6.dp))
+                                        HorizontalDivider(color = BorderSoft, modifier = Modifier.padding(vertical = 6.dp))
                                         rec.lineItems.forEach { item ->
                                             Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                                                Text("• ${item.name}", fontSize = 12.sp, color = NotionTextPrimary, modifier = Modifier.weight(1f), maxLines = 1)
-                                                Text("${formatter.format(item.price)} đ", fontSize = 12.sp, color = NotionTextPrimary)
+                                                Text("• ${item.name}", fontSize = 12.sp, color = TextMain, modifier = Modifier.weight(1f), maxLines = 1)
+                                                Text("${formatter.format(item.price)} đ", fontSize = 12.sp, color = TextMain)
                                             }
                                         }
                                     }
-                                    HorizontalDivider(color = NotionBorder, modifier = Modifier.padding(vertical = 6.dp))
+                                    HorizontalDivider(color = BorderSoft, modifier = Modifier.padding(vertical = 6.dp))
                                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                        Text("Tổng:", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = NotionTextPrimary)
-                                        Text("${formatter.format(rec.amount)} đ", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = NotionRedText)
+                                        Text("Tổng:", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = TextMain)
+                                        Text("${formatter.format(rec.amount)} đ", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MoneyRed)
                                     }
                                 }
                                 Spacer(Modifier.height(8.dp))
@@ -170,8 +190,8 @@ fun AssistantChatScreen(
                                     onClick = { receiptToConfirm = rec },
                                     modifier = Modifier.fillMaxWidth().height(36.dp),
                                     contentPadding = PaddingValues(0.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = NotionAccent),
-                                    shape = RoundedCornerShape(8.dp)
+                                    colors = ButtonDefaults.buttonColors(containerColor = PinkHeader),
+                                    shape = RoundedCornerShape(10.dp)
                                 ) {
                                     Text("Lưu giao dịch", fontSize = 13.sp)
                                 }
@@ -184,16 +204,16 @@ fun AssistantChatScreen(
             if (viewModel.isThinking) {
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(4.dp)) {
-                        CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = NotionTextPrimary)
+                        CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = PinkHeader)
                         Spacer(Modifier.width(8.dp))
-                        Text("Đang xử lý...", fontSize = 12.sp, color = NotionTextSecondary)
+                        Text("Đang xử lý...", fontSize = 12.sp, color = TextSub)
                     }
                 }
             }
         }
 
-        Column(modifier = Modifier.background(NotionCard)) {
-            HorizontalDivider(color = NotionBorder)
+        Column(modifier = Modifier.background(CardWhite)) {
+            HorizontalDivider(color = BorderSoft)
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp)) {
                 if (viewModel.pendingImageBitmap != null) {
                     Row(
@@ -201,9 +221,8 @@ fun AssistantChatScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 6.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(NotionBg)
-                            .border(1.dp, NotionBorder, RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(PinkSoftBg)
                             .padding(6.dp)
                     ) {
                         Image(
@@ -213,38 +232,38 @@ fun AssistantChatScreen(
                             modifier = Modifier.size(38.dp).clip(RoundedCornerShape(6.dp))
                         )
                         Spacer(Modifier.width(8.dp))
-                        Text("Đã đính kèm ảnh hóa đơn", fontSize = 12.sp, color = NotionTextPrimary, modifier = Modifier.weight(1f))
+                        Text("Đã đính kèm ảnh hóa đơn", fontSize = 12.sp, color = PinkHeaderDark, modifier = Modifier.weight(1f))
                         IconButton(onClick = { viewModel.clearPendingImage() }, modifier = Modifier.size(28.dp)) {
-                            Icon(Icons.Default.Close, contentDescription = "Xóa", tint = NotionTextSecondary, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Close, contentDescription = "Xóa", tint = PinkHeaderDark, modifier = Modifier.size(16.dp))
                         }
                     }
                 }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { if (!viewModel.isThinking) cameraLauncher.launch(tempImageUri) }, modifier = Modifier.size(36.dp)) {
-                        Icon(Icons.Default.AddCircle, contentDescription = "Chụp", tint = NotionTextPrimary, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Default.AddCircle, contentDescription = "Chụp", tint = PinkHeader, modifier = Modifier.size(20.dp))
                     }
                     IconButton(onClick = { if (!viewModel.isThinking) galleryLauncher.launch("image/*") }, modifier = Modifier.size(36.dp)) {
-                        Icon(Icons.Default.AccountBox, contentDescription = "Ảnh", tint = NotionTextPrimary, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Default.AccountBox, contentDescription = "Ảnh", tint = PinkHeader, modifier = Modifier.size(20.dp))
                     }
 
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(NotionBg)
-                            .border(1.dp, NotionBorder, RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(PageBg)
+                            .border(1.dp, BorderSoft, RoundedCornerShape(14.dp))
                             .padding(horizontal = 12.dp, vertical = 8.dp),
                         contentAlignment = Alignment.CenterStart
                     ) {
                         if (inputText.isEmpty()) {
-                            Text("Nhập tin nhắn...", fontSize = 13.sp, color = NotionTextSecondary)
+                            Text("Nhập tin nhắn...", fontSize = 13.sp, color = TextSub)
                         }
                         BasicTextField(
                             value = inputText,
                             onValueChange = { inputText = it },
                             singleLine = true,
-                            textStyle = TextStyle(fontSize = 14.sp, color = NotionTextPrimary),
+                            textStyle = TextStyle(fontSize = 14.sp, color = TextMain),
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -260,7 +279,7 @@ fun AssistantChatScreen(
                         },
                         modifier = Modifier.size(36.dp)
                     ) {
-                        Icon(Icons.Default.Send, contentDescription = "Gửi", tint = NotionTextPrimary, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Default.Send, contentDescription = "Gửi", tint = PinkHeader, modifier = Modifier.size(20.dp))
                     }
                 }
             }
@@ -270,8 +289,8 @@ fun AssistantChatScreen(
     if (previewImage != null) {
         AlertDialog(
             onDismissRequest = { previewImage = null },
-            containerColor = NotionCard,
-            confirmButton = { TextButton(onClick = { previewImage = null }) { Text("Đóng", color = NotionTextPrimary) } },
+            containerColor = CardWhite,
+            confirmButton = { TextButton(onClick = { previewImage = null }) { Text("Đóng", color = PinkHeader) } },
             text = {
                 Image(
                     bitmap = previewImage!!.asImageBitmap(),
@@ -292,7 +311,7 @@ fun AssistantChatScreen(
 
         AlertDialog(
             onDismissRequest = { receiptToConfirm = null },
-            containerColor = NotionCard,
+            containerColor = CardWhite,
             title = { Text("Xác nhận lưu hóa đơn", fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -301,7 +320,7 @@ fun AssistantChatScreen(
                         value = editAmountDigits,
                         onValueChange = { raw -> editAmountDigits = raw.filter { it.isDigit() } },
                         label = { Text("Số tiền (VNĐ)") },
-                        trailingIcon = { Text("VNĐ", fontSize = 12.sp, color = NotionTextSecondary, modifier = Modifier.padding(end = 12.dp)) },
+                        trailingIcon = { Text("VNĐ", fontSize = 12.sp, color = TextSub, modifier = Modifier.padding(end = 12.dp)) },
                         visualTransformation = ThousandSeparatorTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true
@@ -311,7 +330,7 @@ fun AssistantChatScreen(
                             value = editCategory,
                             onValueChange = {},
                             readOnly = true,
-                            label = { Text("Mục chi") },
+                            label = { Text("Vào hũ") },
                             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                             modifier = Modifier.menuAnchor().fillMaxWidth()
                         )
@@ -334,10 +353,10 @@ fun AssistantChatScreen(
                             onSavedSuccess()
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = NotionAccent)
+                    colors = ButtonDefaults.buttonColors(containerColor = PinkHeader)
                 ) { Text("Lưu") }
             },
-            dismissButton = { TextButton(onClick = { receiptToConfirm = null }) { Text("Đóng", color = NotionTextSecondary) } }
+            dismissButton = { TextButton(onClick = { receiptToConfirm = null }) { Text("Đóng", color = TextSub) } }
         )
     }
 }
